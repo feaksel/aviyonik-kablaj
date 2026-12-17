@@ -38,7 +38,7 @@ Test ve doğrulama:
 ```bash
 npm test           # üretim derlemesi + 120 Playwright smoke testi (dist/ önizlemesi, port 4185)
 npm run verify     # 62 sayısal + içerik bütünlüğü kontrolü (scripts/verify-numbers.mjs)
-npm run qa:shots -- --all --ui --cover   # 51 sahne + kapak + UI + 6 lab ekran görüntüsü → docs/qa/
+npm run qa:shots -- --all --ui --labs   # 51 sahne + kapak + UI + 6 lab ekran görüntüsü → docs/qa/
 ```
 
 > `npm test` önce `vite build` alır, ardından `dist/` önizlemesini 4185 portunda başlatıp testleri çalıştırır. Canlı siteyi test etmek için: `set APP_URL=https://feaksel.github.io/aviyonik-kablaj/ && node tests/smoke.mjs` (PowerShell).
@@ -155,7 +155,7 @@ aviyonik-kablaj/
 
 - **Statik site:** Vite 8 (`base: './'`), GitHub Pages üzerinde alt yol (`/aviyonik-kablaj/`) altında da çalışır; tüm ses ve görseller göreli yolludur.
 - **Ses üretimi:** `extract-narration.mjs` → `generate_audio.py` (yerel CUDA Python: `C:\Users\furka\.cache\yazgi-cuda\Scripts\python.exe`). Model `yazgi-tts-1`, ses `male-01`; `ffmpeg` ile ölçekleme/limiter, `faster-whisper` ile kelime hizalama. Telaffuz düzeltmeleri (ör. “AWG”, “MIL-DTL”, “harness”, “hava elverişliliği”) `generate_audio.py` içindeki sözlükte.
-- **Erişilebilirlik:** tüm çekmeceler `role="dialog"` / `aria-hidden`, altyazılar canlı bölge, klavye ile tam gezinme, `prefers-reduced-motion` desteği.
+- **Erişilebilirlik:** çekmecelerde `aria-label` + `aria-hidden` durum yönetimi, `aria-live` altyazı bölgesi, klavye ile tam gezinme, `prefers-reduced-motion` desteği.
 - **Gizlilik:** sunucu yoktur; ilerleme ve saha işaretleri yalnızca tarayıcı `localStorage`'ında tutulur.
 
 ## Lisans ve Kullanım
