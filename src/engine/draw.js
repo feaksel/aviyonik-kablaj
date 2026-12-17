@@ -624,23 +624,8 @@ export function scanline(ctx, x, y, w, h, t, opts = {}) {
 // --- Tarihsel fotoğraf önbelleği & sinematik çerçeve ------------------------
 const IMG_CACHE = new Map();
 const IMG_LISTENERS = new Set();
-const HISTORY_IMAGES = [
-  'img/history/morse-telegraph.webp',
-  'img/history/maxwell.webp',
-  'img/history/bell-telephone.webp',
-  'img/history/bell.webp',
-  'img/history/hertz.webp',
-  'img/history/marconi-spark.webp',
-  'img/history/marconi.webp',
-  'img/history/eniac.webp',
-  'img/history/transistor.webp',
-  'img/history/shannon.webp',
-  'img/history/sputnik.webp',
-  'img/history/telstar.webp',
-  'img/history/arpanet.webp',
-  'img/history/optical-fiber.webp',
-  'img/history/dynatac.webp',
-];
+// Telden Göreve tarihçesi görsel kullanmaz (yıl rozetli kartlar); liste bilinçli olarak boştur.
+const HISTORY_IMAGES = [];
 
 function resolveAsset(rel) {
   const base = (import.meta.env && import.meta.env.BASE_URL) ? import.meta.env.BASE_URL : './';
