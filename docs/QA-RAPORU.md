@@ -14,7 +14,7 @@
 | Sayısal doğrulama (`npm run verify`) | ✅ **62/62** kontrol | `scripts/verify-numbers.mjs` |
 | Üretim derlemesi (`npm run build`) | ✅ başarılı; JS 771,67 kB (gzip 251,51 kB), CSS 87,95 kB (gzip 23,62 kB) | `dist/` |
 | Konsol hataları | ✅ sıfır (tüm QA ve smoke turları boyunca) | `docs/qa/console-errors.log` oluşmadı |
-| Canlı site (GitHub Pages) | ✅ HTTPS 200 + smoke testleri | bkz. §7 |
+| Canlı site (GitHub Pages) | ✅ HTTPS 200 + **120/120** smoke testi, 0 konsol hatası | https://feaksel.github.io/aviyonik-kablaj/ (bkz. §7) |
 
 > Vite'ın “>500 kB chunk” uyarısı bilinçli kabul edildi: tek sayfalık uygulamada tüm bölüm çizicileri, veri ve KaTeX birlikte yükleniyor; ileride bölüm bazlı kod ayırma planlanabilir (`docs/PLAN.md` §8).
 
@@ -102,6 +102,7 @@ QA betiği headless Chrome'un CSS geçişlerini dondurması nedeniyle ekran gör
 | Saha Rehberi özeti `.field-intro` içinde değil `.deep-lead` içindeydi; smoke testi yanlış seçiciyi okuyordu | Test `.deep-lead` okuyacak şekilde güncellendi |
 | Özel tasarım checkbox (`field-check`) görsel kutunun altında kaldığından Playwright `.check()` pointer interception hatası veriyordu | Test gerçek kullanıcı davranışını taklit ederek `.field-item` etiketine tıklıyor |
 | `npm test` 4173’te çalışan başka bir projenin sunucusuna bağlanabiliyordu | Test artık `APP_URL` verilmedikçe önce `npm run build` alıp `dist/` önizlemesini 4185 portunda başlatıyor; `preview` komutuyla çakışma yok |
+| **Canlı sitede 15 adet 404**: `draw.js` içindeki `HISTORY_IMAGES` listesi önceki projenin `img/history/*.webp` görsellerini ön belleğe almaya çalışıyordu. Vite dev sunucusu bilinmeyen yollara `index.html` (HTTP 200) döndürdüğü için hatayı gizlemişti; GitHub Pages 404 döndürünce canlı smoke testi 119/120 ile yakaladı | Liste boşaltıldı (`const HISTORY_IMAGES = []`); tarihçe zaten görsel kullanmıyor. Commit `555f1fb` | Yeni dağıtım sonrası canlı site: HTTP 200, **120/120**, 0 konsol hatası |
 
 ## 4. Sayısal Doğrulama (`npm run verify` — 62/62)
 
@@ -125,4 +126,11 @@ Doğrulanan başlıca değerler: 22 AWG 2 A 40 m döngü ΔV=4,237 V; 16 AWG ayn
 - Depo: https://github.com/feaksel/aviyonik-kablaj (branch `main`)
 - Canlı site: https://feaksel.github.io/aviyonik-kablaj/
 - GitHub Actions `.github/workflows/deploy.yml`: `npm ci` → `npm run build` → `.nojekyll` → Pages artifact → deploy.
-- Yayın sonrası doğrulama: `APP_URL=https://feaksel.github.io/aviyonik-kablaj/ node tests/smoke.mjs` → sonuç ve HTTP durum kodu bu raporun yayın adımında güncellenir.
+  - İlk çalıştırma (50183173652) Pages kaynağı henüz etkin değilken `configure-pages` adımında düştü; `POST /repos/feaksel/aviyonik-kablaj/pages` (`build_type=workflow`) ile Pages etkinleştirildi ve çalıştırma yeniden tetiklendi → ✅.
+  - İkinci dağıtım (50184578303, `555f1fb`): build + deploy ✅ (yalnızca Actions'ın Node 20 kullanım uyarısı var; işlevsel etkisi yok).
+- Yayın sonrası doğrulama:
+  - `GET https://feaksel.github.io/aviyonik-kablaj/` → **HTTP 200** (12.570 bayt, `<title>Telden Göreve — Aviyonik Kablaj, Konnektör ve Harness Mühendisliği</title>`).
+  - `HEAD https://feaksel.github.io/aviyonik-kablaj/audio/ch00-s1.mp3` → **HTTP 200** (449.872 bayt).
+  - `APP_URL=https://feaksel.github.io/aviyonik-kablaj/ node tests/smoke.mjs` → **120 geçti, 0 başarısız**, konsol hatası yok.
+  - İlk canlı koşu 119/120 idi; tek hata §3’teki eski tarihçe görselleri 404’üydü. Düzeltme (`555f1fb`) dağıtıldıktan sonra tüm testler geçti.
+  - Ek canlı ağ kontrolü (başlat → sonraki sahne → Ansiklopedi sekmeleri → laboratuvar): 0 adet 4xx/5xx yanıtı, 0 konsol hatası; `audio.readyState = 4` ve `audioSrc` `audio/ch00-s2.mp3`.
